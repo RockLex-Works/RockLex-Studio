@@ -46,7 +46,13 @@
     },
     "electronDownload": {
       "mirror": "https://npmmirror.com/mirrors/electron/"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "./THIRD-PARTY-NOTICES.md",
+        "to": "./THIRD-PARTY-NOTICES.md"
+      }
+    ]
   },
   "scripts": {
     "dev": "vite",
@@ -58,7 +64,8 @@
     "build:mac": "run-p type-check build-only && electron-builder --mac",
     "preview": "vite preview",
     "build-only": "vite build",
-    "type-check": "vue-tsc --build"
+    "type-check": "vue-tsc --build",
+    "license": "npx license-checker-evergreen --production --nopeer --onlyAllow \"MIT;ISC;BSD-2-Clause;BSD-3-Clause;Apache-2.0;Python-2.0;UNLICENSED\" && npx generate-license-file --input package.json --output THIRD-PARTY-NOTICES.md --overwrite"
   },
   "dependencies": {
     "@directus/vue-split-panel": "^0.8.13",
