@@ -3,17 +3,17 @@ type PathInfo = { dir: string; name: string; ext: string }
 type FileTreeNodeProps = {
   isDir: boolean
   path: PathInfo
-  children: FileTreeNode[] | null
+  children: FileTreeNodeObj[] | null
 }
 
-export class FileTreeNode {
+export class FileTreeNodeObj {
   public props: FileTreeNodeProps
 
   constructor(
     rawProps: {
       isDir: boolean
       path: PathInfo
-      children: FileTreeNode[] | null
+      children: FileTreeNodeObj[] | null
     }
   ) {
     // ===== 闭包私有，不属于实例 this！=====

@@ -61,13 +61,16 @@
         <div class="sidebar">
           <div class="file-explorer">
             <div><h4>资源管理器</h4></div>
-            <div v-if="!projectRootTree"><button class="open-project-btn" @click="openProjectFolder">打开项目文件夹</button></div>
-            <div v-if="projectRootTree" class="file-tree-wrap">
+            <div v-if="!projectRootTree.length"><button class="open-project-btn" @click="openProjectFolder">打开项目文件夹</button></div>
+            <div v-if="projectRootTree.length" class="file-tree-wrap">
               <FileTree
-                :node="projectRootTree"
+                :nodeList="projectRootTree"
                 :selected-path="makeFilePath(activeTabPath)"
                 @select="handleTreeFileClick"
                 @mouse-right="rightClick"
+                @open-dir="openProjectFolder"
+                @add-dir="addProjectFolder"
+                @open="handleTreeFileClick"
               />
             </div>
           </div>
@@ -165,6 +168,18 @@
       <label>状态栏</label>
     </div>
 
+    <!-- <router-view /> -->
+    <!-- 全局唯一右键菜单实例 -->
+    <ContextMenu
+      id="fuck"
+      ref="menuRef"
+      :visible="menuState.visible"
+      :items="menuState.items"
+      :x="menuState.x"
+      :y="menuState.y"
+      @close="hideContextMenu"
+    />
+
   </div>
 </template>
 
@@ -174,8 +189,6 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { SplitPanel } from '@directus/vue-split-panel'
 import '@directus/vue-split-panel/index.css'
 
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
 import monacoEditor from './components/monacoEditor.vue'
 import type { MonacoEditorExposed } from './components/monacoEditor.vue'
 import * as monaco from 'monaco-editor'
@@ -185,7 +198,7 @@ import { TabItem } from '@/types/TabItem'
 import type { TabPath } from '@/types/TabItem'
 
 import FileTree from './components/FileTree.vue'
-import { FileTreeNode } from '@/types/fileTree'
+import { FileTreeNodeObj } from '@/types/fileTree'
 
 // =============== menu 菜单 ===============
 
@@ -583,21 +596,36 @@ async function saveFile() {
 }
 
 // ========== 文件树状态 ==========
-const projectRootTree = ref<FileTreeNode | null>(null)
+const projectRootTree = ref<FileTreeNodeObj[]>([])
 
 // 打开项目根文件夹
 async function openProjectFolder() {
   const res = await window.fileAPI?.openDir()
   if (!res) return
-  projectRootTree.value = new FileTreeNode({
-    path: { dir: res.filePath.dir, name: res.filePath.name, ext: ""},
-    isDir: true,
-    children: null
-  })
+  projectRootTree.value = [
+    new FileTreeNodeObj({
+      path: { dir: res.filePath.dir, name: res.filePath.name, ext: ""},
+      isDir: true,
+      children: null
+    })
+  ]
+}
+
+async function addProjectFolder() {
+  const res = await window.fileAPI?.openDir()
+  if (!res) return
+  projectRootTree.value.push(
+    new FileTreeNodeObj({
+      path: { dir: res.filePath.dir, name: res.filePath.name, ext: ""},
+      isDir: true,
+      children: null
+    })
+  )
 }
 
 // 点击文件树的文件，打开Tab
-async function handleTreeFileClick(node: FileTreeNode) {
+async function handleTreeFileClick(node: FileTreeNodeObj | null) {
+  if (!node) return
   const fileRes = await window.fileAPI?.openByPath(node.getFullPath())
   if (!fileRes) return
   if (!(fileRes.filePath && fileRes.content !== undefined)) return
@@ -616,16 +644,46 @@ async function handleTreeFileClick(node: FileTreeNode) {
   openTab(newTab)
 }
 
-function rightClick(node: FileTreeNode) {
+function rightClick(node: FileTreeNodeObj) {
   console.log(node.getFullPath())
 }
+
+
+import ContextMenu from '@/components/ContextMenu.vue'
+import { menuState, hideContextMenu } from '@/utils/contextMenu'
+
+const menuRef = ref<InstanceType<typeof ContextMenu>>()
+
+// 全局点击关闭菜单
+function handleDocumentClick(e: MouseEvent) {
+  const el = menuRef.value?.rootRef
+  // 点击菜单内不关闭
+  if (el && el.contains(e.target as Node)) {
+    return
+  }
+  hideContextMenu()
+}
+
+// 全局右键：先关闭旧菜单
+function handleDocumentContextMenu() {
+  hideContextMenu()
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleDocumentClick)
+  document.addEventListener('contextmenu', handleDocumentContextMenu)
+})
+onUnmounted(() => {
+  document.removeEventListener('click', handleDocumentClick)
+  document.removeEventListener('contextmenu', handleDocumentContextMenu)
+})
 
 </script>
 
 <style scoped>
 * {
   margin:0;
-  padding:0;
+  /* padding:0; */
   box-sizing: border-box;
 }
 .root {

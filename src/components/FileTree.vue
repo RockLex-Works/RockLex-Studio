@@ -1,5 +1,9 @@
 <template>
-  <div class="tree-node" @contextmenu.stop.prevent="rightClick(node)">
+  <div
+    v-for="node in nodeList"
+    class="tree-node"
+    @contextmenu.prevent="onRightClick($event, node)"
+  >
     <div 
       class="node-row"
       @click="handleClickNode(node)"
@@ -10,7 +14,7 @@
       <span v-else>&nbsp;&nbsp;</span>
 
       <span class="icon">
-        {{ node.props.isDir ? '📁' : '📄' }}
+        {{ '◉' }}
       </span>
       <span class="name">{{ node.getFileName() }}</span>
     </div>
@@ -23,41 +27,50 @@
 
     <!-- 递归调用自己 -->
     <div v-if="node.props.isDir && expandedSet.has(node.getFullPath())" class="children">
-      <FileTree
+      <FileTreeNode
         v-for="child in node.props.children"
         :key="child.getFullPath()"
         :node="child"
         :selected-path="selectedPath"
+        :expanded-set="expandedSet"
         @select="handleTreeSelect"
-        @mouse-right="rightClick"
-      />
+        @mouse-right="onRightClick"
+      /><!-- openContextMenu -->
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { FileTreeNode } from '@/types/fileTree'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { FileTreeNodeObj } from '@/types/fileTree'
+
+import FileTreeNode from './FileTreeNode.vue'
 
 const props = defineProps<{
-  node: FileTreeNode
+  nodeList: FileTreeNodeObj[]
   selectedPath: string
 }>()
 
-const emit = defineEmits(['select','mouse-right'])
+const emit = defineEmits<{
+  'select': [node: FileTreeNodeObj]
+  'mouse-right': [node: FileTreeNodeObj]
+  openDir: []
+  addDir: []
+  open: [tab: FileTreeNodeObj | null]
+}>()
 
 const expandedSet = ref<Set<string>>(new Set())
 
 // 把API返回的原始属性传入FileTreeNode构造函数
-function toFileTreeNode(rawNode: { isDir: boolean, path: { dir: string, name: string, ext: string }, children: FileTreeNode[] | null }): FileTreeNode {
-  return new FileTreeNode({
+function toFileTreeNode(rawNode: { isDir: boolean, path: { dir: string, name: string, ext: string }, children: FileTreeNodeObj[] | null }): FileTreeNodeObj {
+  return new FileTreeNodeObj({
     isDir: rawNode.isDir,
     path: rawNode.path,
     children: null
   })
 }
 
-async function expandNode(node: FileTreeNode) {
+async function expandNode(node: FileTreeNodeObj) {
   if (!node.props.isDir) return
   if (node.props.children !== null) return
   const children = await window.fileAPI?.loadDirChildren(node.getFullPath())
@@ -77,7 +90,7 @@ async function expandNode(node: FileTreeNode) {
   node.props.children = sorted
 }
 
-async function handleClickNode(node: FileTreeNode) {
+async function handleClickNode(node: FileTreeNodeObj) {
   if (node.props.isDir) {
     if (node.props.children === null) {
       await expandNode(node)
@@ -95,13 +108,32 @@ async function handleClickNode(node: FileTreeNode) {
 }
 
 // 接收子组件往上冒泡的选中事件，继续向上传递
-function handleTreeSelect(node: FileTreeNode) {
+function handleTreeSelect(node: FileTreeNodeObj) {
   emit('select', node)
 }
 
-function rightClick(node: FileTreeNode) {
-  emit('mouse-right', node)
+import { showContextMenu, type ContextMenuItem } from '@/utils/contextMenu'
+// 右键事件回调，e 是鼠标事件对象，必须写在参数里
+const onRightClick = (e: MouseEvent, node: FileTreeNodeObj | null ) => {
+  e.preventDefault()
+  e.stopPropagation()
+  var open_item : ContextMenuItem =  { type: 'item', label: '打开', disabled: true }
+  if (!node?.props.isDir) {
+    open_item = { type: 'item', label: '打开',  onClick: () => emit('open', node) }
+  }
+  const menuItems: ContextMenuItem[] = [
+    open_item,
+    { type: 'divider' },
+    { type: 'item', label: '添加新目录', onClick: () => emit('addDir') },
+    { type: 'item', label: '打开新目录', onClick: () => emit('openDir') }
+  ]
+  showContextMenu({
+    x: e.clientX,
+    y: e.clientY,
+    items: menuItems
+  })
 }
+
 </script>
 
 <style scoped>
@@ -131,5 +163,40 @@ function rightClick(node: FileTreeNode) {
   white-space: nowrap; /* 禁止换行，全部挤一行 */
   overflow: hidden;    /* 超出容器直接隐藏 */
   text-overflow: ellipsis; /* 末尾显示 ... */
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 999;
+  background: #252526;
+  border: 1px solid #444;
+  padding: 4px 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.menu_item {
+  margin: 0 4px;
+  padding: 2px 16px;
+  color: #ccc;
+  font-size:13px;
+  cursor: pointer;
+  border-radius: 6px;
+
+  display: flex;
+  flex-direction: row;
+}
+.menu_item:hover {
+  background: #094771;
+}
+.menu_item div{
+  padding-left: 30px;
+  margin-left: auto;
+  color: #808080;
+}
+
+.demo-box {
+  width: 300px;
+  height: 200px;
+  border:1px solid #ccc;
 }
 </style>
