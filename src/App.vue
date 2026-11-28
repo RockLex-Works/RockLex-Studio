@@ -37,12 +37,24 @@
 
       </div>
       <div class="window-btns menu_click" v-if="systemPlatform == 'Windows'">
-        <button class="window-btns-none" @click="minimize">&#xE921;</button>
-        <button class="window-btns-none" @click="toggleMax">
-          <div v-if="!winIsMax">&#xE922;</div>
-          <div v-if="winIsMax">&#xE923;</div>
+        <button class="window-btns-none" @click="minimize">
+          <!-- &#xE921; -->
+           <SvgIcons src="@/images/window/minimize.svg" width="10.5px" height="10.5px"/>
         </button>
-        <button class="window-btns-close" @click="close" id="test" style="">&#xE8BB;</button>
+        <button class="window-btns-none" @click="toggleMax">
+          <div v-if="!winIsMax">
+            <!-- &#xE922; -->
+             <SvgIcons src="@/images/window/maximize.svg" width="10px" height="10px"/>
+          </div>
+          <div v-if="winIsMax">
+            <!-- &#xE923; -->
+            <SvgIcons src="@/images/window/restore.svg" width="10px" height="10px"/>
+          </div>
+        </button>
+        <button class="window-btns-close" @click="close" id="close" style="">
+          <!-- &#xE8BB; -->
+          <SvgIcons src="@/images/window/close.svg" width="10px" height="10px"/>
+        </button>
       </div>
     </header>
 
@@ -199,6 +211,8 @@ import type { TabPath } from '@/types/TabItem'
 
 import FileTree from './components/FileTree.vue'
 import { FileTreeNodeObj } from '@/types/fileTree'
+
+import SvgIcons from './components/SvgIcons.vue'
 
 // =============== menu 菜单 ===============
 
@@ -691,32 +705,32 @@ onUnmounted(() => {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #1f1f1f;
+  background: var(--color-bg-editor);
   overflow: hidden;
 }
 header {
   height: 35px;
-  background: #181818;
-  color: #fff;
+  background: var(--color-bg-title-bar);
+  color: var(--color-text-white);
   display: flex;
   align-items: center;
   flex-shrink: 0;
   justify-content: space-between;
-  border-bottom: 2px solid var(--line_color);
+  border-bottom: 2px solid var(--color-line);
   user-select: none;
   -webkit-app-region: drag;
 }
 
 .status_bar {
   height: 20px;
-  background: #181818;
-  color: #fff;
+  background: var(--color-bg-status-bar);
+  color: var(--color-text-base);
   padding: 0 20px;
   display: flex;
   align-items: center;
   flex-shrink: 0;
   justify-content: space-between;
-  border-top: 2px solid var(--line_color);
+  border-top: 2px solid var(--color-line);
 }
 
 .logo {
@@ -742,26 +756,26 @@ header {
   align-items: center;
 }
 
+.menu_click {
+  -webkit-app-region: no-drag;
+}
 .menu_button {
   border-radius: 5px;
   padding: 0 10px;
   font-size:13px;
-  color: #ccc;
-}
-.menu_click {
-  -webkit-app-region: no-drag;
+  color: var(--color-text-base);
 }
 
 .menu_button:hover {
-  background: #2a2a2b;
-  color: #ccc;
+  background: rgb(from var(--alpha-color) r g b / var(--alpha-hover));
+  color: var(--color-text-base);
 }
 
 .menu_context {
   position: fixed;
   z-index: 999;
-  background: #252526;
-  border: 2px solid #444;
+  background: var(--color-bg-sidebar);
+  border: 2px solid var(--color-border);
   padding: 4px 0;
   border-radius: 10px;
   overflow: hidden;
@@ -770,7 +784,7 @@ header {
 .menu_item {
   margin: 0 4px;
   padding: 2px 16px;
-  color: #ccc;
+  color: var(--color-text-base);
   font-size:13px;
   cursor: pointer;
   border-radius: 6px;
@@ -779,19 +793,19 @@ header {
   flex-direction: row;
 }
 .menu_item:hover {
-  background: #094771;
+  background: rgb(from var(--color-focus) r g b / var(--alpha-colorful));
 }
 .menu_item div{
   padding-left: 30px;
   margin-left: auto;
-  color: #808080;
+  color: var(--color-text-muted);
 }
 
 .menu_line {
   height: 1px;
   margin-top: 4px;
   margin-bottom: 4px;
-  background-color: #444;
+  background-color: var(--color-border);
 }
 
 
@@ -804,24 +818,21 @@ header {
   height: 100%;
   border: none;
   background: transparent;
-  color: #fff;
+  color: var(--color-text-white);
   cursor: pointer;
 
   font-family: Segoe Fluent Icons;
   font-size: 10px;
 }
-.window-btns-none:not(:hover) {
+.window-btns button:not(:hover) {
   transition: background 0.2s ease;
 }
-.window-btns-none:hover {
-  background: #333;
+.window-btns button:hover {
+  background: rgb(from var(--alpha-color) r g b / var(--alpha-hover));
   transition: background 0.2s ease 0.0s;
 }
-.window-btns-close:not(:hover) {
-  transition: background 0.2s ease;
-}
-.window-btns-close:hover {
-  background: red;
+.window-btns button#close:hover {
+  background: var(--window-close);
   transition: background 0.2s ease 0.0s;
 }
 .pane {
@@ -831,9 +842,9 @@ header {
 }
 .sidebar {
   width: 100%;
-  height:100%;
-  background:#252526;
-  color:#ccc;
+  height: 100%;
+  background: var(--color-bg-sidebar);
+  color: var(--color-text-base);
   /* padding:8px; */
 }
 .main-content {
@@ -843,12 +854,12 @@ header {
   flex-direction:column;
   padding:0px;
   min-height:0;
-  background:#1f1f1f;
+  background:var(--color-bg-editor);
 }
 .control-row {
   flex-shrink:0;
   margin-bottom:8px;
-  color:#fff;
+  color:var(--color-text-base);
 }
 .editor {
   flex:1;
@@ -857,41 +868,38 @@ header {
 </style>
 <!-- 全局覆盖分割线样式，去掉默认白色 -->
 <style>
-:root {
-  --line_color: #808080;
-}
 
 .divider_height {
   height: 100%;
-  background-color: var(--line_color);
-  box-shadow: 0 0 0 1px var(--line_color);
+  background-color: var(--color-line);
+  box-shadow: 0 0 0 1px var(--color-line);
 }
 .divider_height:hover {
-  box-shadow: 0 0 0 2px #007acc;
+  box-shadow: 0 0 0 2px var(--color-focus);
   transition: box-shadow 0.2s ease 0.5s;
 }
 .divider_height:not(:hover) {
   transition: box-shadow 0.2s ease;
 }
 .divider_height:active {
-  box-shadow: 0 0 0 2px #007acc;
+  box-shadow: 0 0 0 2px var(--color-focus);
   transition: none 0.2s ease 0.5s;
 }
 
 .divider_width {
   width: 100%;
-  background-color: var(--line_color);
-  box-shadow: 0 0 0 1px var(--line_color);
+  background-color: var(--color-line);
+  box-shadow: 0 0 0 1px var(--color-line);
 }
 .divider_width:hover {
-  box-shadow: 0 0 0 2px #007acc;
+  box-shadow: 0 0 0 2px var(--color-focus);
   transition: box-shadow 0.2s ease 0.5s;
 }
 .divider_width:not(:hover) {
   transition: box-shadow 0.2s ease;
 }
 .divider_width:active {
-  box-shadow: 0 0 0 2px #007acc;
+  box-shadow: 0 0 0 2px var(--color-focus);
   transition: none 0.2s ease 0.5s;
 }
 
@@ -912,14 +920,14 @@ header {
   height: 30px;
   padding:4px 8px;
   margin-bottom:8px;
-  background:#333;
-  color:#fff;
-  border:1px solid #555;
+  background: var(--color-action-btn-bg);
+  color:var(--color-text-base);
+  border:1px solid var(--color-border);
   border-radius:4px;
   cursor:pointer;
 }
 .open-project-btn:hover {
-  background:#444;
+  background:hsl(from var(--color-action-btn-bg) h s calc(l + 128 * var(--alpha-hover)));
 }
 .file-tree-wrap {
   flex: 1;

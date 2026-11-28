@@ -58,8 +58,8 @@ defineExpose({
 .context-menu {
   position: fixed;
   z-index: 999;
-  background: #252526;
-  border: 1px solid #444;
+  background: var(--color-bg-sidebar);
+  border: 1px solid var(--color-border);
   padding: 4px 0;
   border-radius: 10px;
   overflow: hidden;
@@ -69,7 +69,7 @@ defineExpose({
   cursor: pointer; */
   margin: 0 4px;
   padding: 2px 16px;
-  color: #ccc;
+  color: var(--color-text-base);
   font-size:13px;
   cursor: pointer;
   border-radius: 6px;
@@ -78,19 +78,16 @@ defineExpose({
   flex-direction: row;
 }
 .context-menu__item:hover:not(.context-menu__item--disabled) {
-  background: #094771;
+  background: rgb(from var(--color-focus) r g b / var(--alpha-colorful));
 }
 .context-menu__item--disabled {
-  color: #888;
+  color: var(--color-text-muted);
   cursor: default;
 }
 .context-menu__divider {
-  /* height: 1px;
-  margin: 4px 0;
-  background-color: #e5e5e5; */
   height: 1px;
   margin-top: 4px;
   margin-bottom: 4px;
-  background-color: #444;
+  background-color: var(--color-border);
 }
 </style>

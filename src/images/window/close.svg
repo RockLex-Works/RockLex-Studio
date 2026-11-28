@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_关闭" data-name="关闭" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432.8 432.16">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-miterlimit: 10;
+        stroke-width: 48px;
+      }
+    </style>
+  </defs>
+  <path class="cls-1" d="M24,24c128,127.96,256,255.92,384,383.89"/>
+  <path class="cls-1" d="M408,24c-127.76,127.96-255.51,255.92-383.27,383.89"/>
+</svg>

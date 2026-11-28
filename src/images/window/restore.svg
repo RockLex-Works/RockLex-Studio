@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_最大化" data-name="最大化" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432.8 432.16">
+  <defs>
+    <style>
+      .cls-1, .cls-2 {
+        fill: none;
+        stroke: currentColor;
+        stroke-miterlimit: 10;
+        stroke-width: 48px;
+      }
+
+      .cls-2 {
+        stroke-linecap: round;
+      }
+    </style>
+  </defs>
+  <path class="cls-2" d="M24.73,346.86v-184.14c0-33.87,27.46-61.33,61.33-61.33h183.71c33.94,0,61.44,27.51,61.44,61.44v183.92c0,33.78-27.37,61.18-61.15,61.21l-183.97.2c-33.88.04-61.37-27.42-61.37-61.3Z"/>
+  <path class="cls-1" d="M88.74,47.98h0c.02-13.25,10.77-23.98,24.02-23.98h168.04c70.7,0,128.01,57.31,128.01,128.01v167.96c0,13.26-10.75,24-24,24h0"/>
+</svg>

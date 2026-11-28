@@ -9,9 +9,9 @@
       @click="handleClickNode(node)"
     >
       <span class="arrow" v-if="node.props.isDir">
-        {{ expandedSet.has(node.getFullPath()) ? '▼' : '▶' }}
+        <SvgIcons src="@/images/other/down.svg" width="10.5px" height="10.5px" v-if="expandedSet.has(node.getFullPath())"/>
+        <SvgIcons src="@/images/other/right.svg" width="10.5px" height="10.5px" v-if="!expandedSet.has(node.getFullPath())"/>
       </span>
-      <span v-else>&nbsp;&nbsp;</span>
 
       <span class="icon">
         {{ '◉' }}
@@ -45,6 +45,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { FileTreeNodeObj } from '@/types/fileTree'
 
 import FileTreeNode from './FileTreeNode.vue'
+
+import SvgIcons from './SvgIcons.vue'
 
 const props = defineProps<{
   nodeList: FileTreeNodeObj[]
@@ -139,7 +141,7 @@ const onRightClick = (e: MouseEvent, node: FileTreeNodeObj | null ) => {
 <style scoped>
 .tree-node {
   position: relative;
-  padding-left: 12px;
+  padding-left: 6px;
 }
 .node-row {
   display: flex;
@@ -150,13 +152,13 @@ const onRightClick = (e: MouseEvent, node: FileTreeNodeObj | null ) => {
   z-index:2;
 }
 .children {
-  margin-left: 14px;
-  border-left: 1px solid #3335;
+  margin-left: 5px;
+  border-left: 1px solid var(--color-line);
 }
 .active-bg {
   position:absolute;
   left:0;right:0;top:0;bottom:0;
-  background:#254b8044;
+  background:rgb(from var(--color-focus) r g b / var(--alpha-colorful));
   z-index:1;
 }
 .name {
@@ -168,8 +170,8 @@ const onRightClick = (e: MouseEvent, node: FileTreeNodeObj | null ) => {
 .context-menu {
   position: fixed;
   z-index: 999;
-  background: #252526;
-  border: 1px solid #444;
+  background: var(--color-bg-sidebar);
+  border: 1px solid var(--color-border);
   padding: 4px 0;
   border-radius: 10px;
   overflow: hidden;
@@ -177,7 +179,7 @@ const onRightClick = (e: MouseEvent, node: FileTreeNodeObj | null ) => {
 .menu_item {
   margin: 0 4px;
   padding: 2px 16px;
-  color: #ccc;
+  color: var(--color-text-base);
   font-size:13px;
   cursor: pointer;
   border-radius: 6px;
@@ -186,17 +188,15 @@ const onRightClick = (e: MouseEvent, node: FileTreeNodeObj | null ) => {
   flex-direction: row;
 }
 .menu_item:hover {
-  background: #094771;
+  background: rgb(from var(--color-focus) r g b / var(--alpha-colorful));
 }
 .menu_item div{
   padding-left: 30px;
   margin-left: auto;
-  color: #808080;
+  color: var(--color-text-muted);
 }
 
-.demo-box {
-  width: 300px;
-  height: 200px;
-  border:1px solid #ccc;
+.arrow div {
+  display: inline-block;
 }
 </style>

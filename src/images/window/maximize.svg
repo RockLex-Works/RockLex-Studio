@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_窗口化" data-name="窗口化" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432.8 432.16">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-miterlimit: 10;
+        stroke-width: 48px;
+      }
+    </style>
+  </defs>
+  <path class="cls-1" d="M24.73,331.39V100.8c0-42.42,34.38-76.8,76.8-76.8h230.05c42.5,0,76.94,34.45,76.94,76.94v230.31c0,42.3-34.27,76.61-76.57,76.66l-230.37.24c-42.43.05-76.85-34.34-76.85-76.77Z"/>
+</svg>

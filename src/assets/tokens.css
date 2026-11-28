@@ -1,0 +1,119 @@
+/* src/assets/style/global.css */
+:root {
+  /* --------------------------
+     1. 底层原始色板 palette（仅内部引用，业务不要直接用）
+  -------------------------- */
+  --palette-bg-0: #181818;
+  --palette-bg-1: #1e1e1e;    /* vscode 主编辑器背景 */
+  --palette-bg-2: #252526;    /* 侧边栏背景 */
+  --palette-bg-3: #2d2d30;    /* 面板/悬浮卡片 */
+  --palette-bg-4: #3c3c3c;    /* 选中行、hover背景 */
+  --palette-bg-5: #505050;
+
+  --test: #200;
+  /* --palette-bg-0: var(--test);
+  --palette-bg-1: var(--test);
+  --palette-bg-2: var(--test);
+  --palette-bg-3: var(--test);
+  --palette-bg-4: var(--test); */
+
+  --palette-fg-base: #cccccc; /* 默认文本 */
+  --palette-fg-muted: #858585;/* 次要文字，注释 */
+  --palette-fg-inverse: #ffffff;
+
+  /* 语法高亮色（VSCode Dark+） */
+  --palette-syntax-keyword: #569cd6;    /* 关键字: let/const/function */
+  --palette-syntax-string: #ce9178;     /* 字符串 */
+  --palette-syntax-number: #b5cea8;     /* 数字 */
+  --palette-syntax-comment: #6a9955;    /* 注释绿色 */
+  --palette-syntax-type: #4ec9b0;       /* 类型、接口 */
+  --palette-syntax-variable: #9cdcfe;   /* 变量 */
+  --palette-syntax-func: #dcdcaa;       /* 函数名 */
+  --palette-syntax-tag: #569cd6;        /* html标签 */
+  --palette-syntax-prop: #9cdcfe;       /* 属性 */
+
+  /* UI状态色 */
+  --palette-info: #3794ff;
+  --palette-success: #4ec9b0;
+  --palette-warning: #cca700;
+  --palette-danger: #f44747;
+
+  --palette-border: #454545;
+  --palette-focus: #007fd4; /* vscode焦点蓝框 */
+
+  /* 自定义光标颜色（复用这套色板） */
+  --palette-cursor: #ffffff;
+  --palette-cursor-outline: #3794ff;
+
+  /* 透明度 */
+  --alpha-color: #fff;
+  --alpha-hover: 0.08;
+  --alpha-active: 0.12;
+  --alpha-colorful: 0.3;
+
+  --window-close: #E81123;
+
+  /* --------------------------
+     2. 业务语义层变量（所有组件、页面统一使用这一层！）
+  -------------------------- */
+  /* 背景 */
+  --color-bg-title-bar: var(--palette-bg-0);
+  --color-bg-status-bar: var(--palette-bg-0);
+
+  --color-bg-editor: var(--palette-bg-1);
+  --color-bg-sidebar: var(--palette-bg-2);
+  --color-bg-panel: var(--palette-bg-3);
+
+  --color-bg-hover: var(--palette-bg-4);
+
+  --color-menu-btn-bg: var(--palette-bg-2);
+  --color-aux-btn-bg: var(--palette-bg-3);
+  --color-action-btn-bg: var(--palette-bg-4);
+
+  --overlay-hover: var(--overlay-hover-dark);
+  --overlay-active: var(--overlay-active-dark);
+
+  /* 文本 */
+  --color-text-base: var(--palette-fg-base);
+  --color-text-muted: var(--palette-fg-muted);
+  --color-text-white: var(--palette-fg-inverse);
+
+  /* 语法高亮 */
+  --color-syntax-keyword: var(--palette-syntax-keyword);
+  --color-syntax-string: var(--palette-syntax-string);
+  --color-syntax-number: var(--palette-syntax-number);
+  --color-syntax-comment: var(--palette-syntax-comment);
+  --color-syntax-type: var(--palette-syntax-type);
+  --color-syntax-variable: var(--palette-syntax-variable);
+  --color-syntax-function: var(--palette-syntax-func);
+  --color-syntax-html-tag: var(--palette-syntax-tag);
+  --color-syntax-html-prop: var(--palette-syntax-prop);
+
+  /* 状态 */
+  --color-info: var(--palette-info);
+  --color-success: var(--palette-success);
+  --color-warning: var(--palette-warning);
+  --color-danger: var(--palette-danger);
+
+  /* 边框 & 焦点 */
+  --color-border: var(--palette-border);
+  --color-focus: var(--palette-focus);
+  --color-line: var(--palette-border);
+
+  /* 鼠标光标（你前面做的自定义虚拟光标直接使用） */
+  --color-cursor: var(--palette-cursor);
+  --color-cursor-outline: var(--palette-cursor-outline);
+}
+
+/* 浅色模式（VSCode Light+ 配套，可选，不需要可以删掉）
+.light {
+  --palette-bg-1: #ffffff;
+  --palette-bg-2: #f3f3f3;
+  --palette-bg-3: #e8e8e8;
+  --palette-fg-base: #333333;
+  --palette-fg-muted: #6e6e6e;
+  --palette-syntax-keyword: #0000ff;
+  --palette-syntax-string: #a31515;
+  --palette-syntax-comment: #008000;
+}
+*/

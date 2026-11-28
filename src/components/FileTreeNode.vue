@@ -4,13 +4,24 @@
       class="node-row"
       @click="handleClickNode(node)"
     >
-      <span class="arrow" v-if="node.props.isDir">
+      <!-- <span class="arrow" v-if="node.props.isDir">
         {{ props.expandedSet.has(node.getFullPath()) ? '▼' : '▶' }}
+      </span> -->
+      <!-- <span v-else>&nbsp;&nbsp;</span> -->
+
+      <span class="arrow">
+        <div v-if="node.props.isDir" >
+          <SvgIcons src="@/images/other/down.svg" width="11.5px" height="11.5px" v-if="expandedSet.has(node.getFullPath())"/>
+          <SvgIcons src="@/images/other/right.svg" width="11.5px" height="11.5px" v-if="!expandedSet.has(node.getFullPath())"/>
+        </div>
+        <div v-else>
+          <div :style="getfileIconStyle(node.props.path.ext, '11.5px')"></div>
+        </div>
       </span>
-      <span v-else>&nbsp;&nbsp;</span>
 
       <span class="icon">
-        {{ node.props.isDir ? '📁' : '📄' }}
+        <!-- {{ node.props.isDir ? '📁' : '📄' }} -->
+        <!-- {{ node.props.isDir ? '' : '📄' }} -->
       </span>
       <span class="name">{{ node.getFileName() }}</span>
     </div>
@@ -39,6 +50,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { FileTreeNodeObj } from '@/types/fileTree'
+
+import SvgIcons from './SvgIcons.vue'
+
+import { getfileIconStyle } from '@/utils/file_types'
 
 const props = defineProps<{
   node: FileTreeNodeObj
@@ -109,29 +124,34 @@ function rightClick(e: MouseEvent, node: FileTreeNodeObj | null) {
 <style scoped>
 .tree-node {
   position: relative;
-  padding-left: 12px;
+  padding-left: 6px;
 }
 .node-row {
   display: flex;
   gap: 6px;
   cursor: pointer;
-  padding: 3px 0;
+  /* padding: 3px 0; */
   position: relative;
   z-index:2;
 }
 .children {
-  margin-left: 14px;
-  border-left: 1px solid #3335;
+  margin-left: 5px;
+  border-left: 1px solid var(--color-line);
 }
 .active-bg {
   position:absolute;
   left:0;right:0;top:0;bottom:0;
-  background:#254b8044;
+  background: rgb(from var(--color-focus) r g b / var(--alpha-colorful));
   z-index:1;
+  border-radius: 4px;
 }
 .name {
   white-space: nowrap; /* 禁止换行，全部挤一行 */
   overflow: hidden;    /* 超出容器直接隐藏 */
   text-overflow: ellipsis; /* 末尾显示 ... */
+}
+.arrow div {
+  display: inline-block;
+  margin: auto;
 }
 </style>

@@ -6,10 +6,10 @@
         <div
           v-for="(tab, index) in tabs"
           :key="tab.getFullPath()"
-          class="tab-item-box"
+          class="tab-item"
           :class="{
             active: tabPathJoin(activePath) == tabPathJoin(tab.props.path),
-            active_prev: tabs[index+1]? tabPathJoin(activePath) == tabPathJoin(tabs[index+1]!.props.path) : false
+            active_prev: tabs[index+1]? tabPathJoin(activePath) == tabPathJoin(tabs[index+1]!.props.path) : false,
             }"
           @click="$emit('update:activePath', tab.props.path)"
           @mousedown.middle="$emit('close', tab.props.path)"
@@ -18,10 +18,9 @@
         >
           <div
             class="tab-item"
-            :class="{ active: tabPathJoin(activePath) == tabPathJoin(tab.props.path) }"
           >
             <!-- 文件图标 -->
-            <span :style="getfileIconStyle(tab.props.path.ext)"></span>
+            <span :style="getfileIconStyle(tab.props.path.ext, '16px')"></span>
             <!-- 文件名 -->
             <span class="tab-name" :class="{ preview: tab.props.preview }">{{ tab.getFileName() }}</span>
             <!-- 关闭按钮 -->
@@ -29,6 +28,12 @@
             <span  v-if="tab.props.dirty" class="close-btn" @click.stop="$emit('close', tab.props.path)">●</span>
           </div>
         </div>
+
+        <!-- 确保最后一个标签有圆角矩形样式 -->
+        <div class="tab-item">
+          <div class="tab-item"></div>
+        </div>
+
       </div>
     </div>
 
@@ -64,6 +69,8 @@ import { ref, watch, onMounted, onUnmounted, nextTick, computed } from 'vue'
 
 import { TabItem } from '@/types/TabItem'
 import type { TabPath } from '@/types/TabItem'
+
+import { getfileIconStyle } from '@/utils/file_types'
 
 
 function tabPathJoin(path: TabPath) {
@@ -105,39 +112,6 @@ const contextMenu = ref<{
   y: 0,
   targetPath: null
 })
-
-const default_icon: { path: string, color: string } = {
-  path: '../images/project.svg',
-  color: '#FFFFFF'
-}
-const icon_data: Record<string, { path: string, color: string }> = {
-  'json': { path: '../images/json.svg', color: '#FFF700' },
-  'js': { path: '../images/javascript.svg', color: '#FFF700' },
-  'ts': { path: '../images/typescript.svg', color: '#4682B4' }
-}
-
-function getfileIconStyle(ext: string) {
-  const icon = icon_data[ext]
-  if (icon) {
-    const jsonSvg = new URL(icon.path, import.meta.url).href
-    return {
-      width: '16px',
-      height: '16px',
-      background: icon.color,
-      mask: `url(${jsonSvg}) no-repeat center`,
-      WebkitMask: `url(${jsonSvg}) no-repeat center`,
-    }
-  }
-  const jsonSvg = new URL(default_icon.path, import.meta.url).href
-  return {
-    width: '16px',
-    height: '16px',
-    background: default_icon.color,
-    mask: `url(${jsonSvg}) no-repeat center`,
-    WebkitMask: `url(${jsonSvg}) no-repeat center`,
-  }
-}
-
 
 
 // 判断Tab是否溢出，控制滚动箭头
@@ -209,8 +183,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   height: 35px;
-  background: #252526;
-  /* background: #1e1e1e; */
+  background: var(--color-bg-sidebar);
+  /* background: var(--color-bg-editor); */
   user-select: none;
   position: relative;
 }
@@ -218,8 +192,8 @@ onUnmounted(() => {
   width: 24px;
   height: 100%;
   border: none;
-  background: #2d2d2d;
-  color: #ccc;
+  background: var(--color-aux-btn-bg);
+  color: var(--color-text-base);
   cursor: pointer;
   font-size: 16px;
 }
@@ -238,86 +212,82 @@ onUnmounted(() => {
   border-radius: 10px 0 0 10px;
 }
 .scroll-btn:hover {
-  background: #383838;
+  /* background: rgb(from var(--alpha-color) r g b / var(--alpha-hover)); */
+  background: hsl(from var(--color-aux-btn-bg) h s calc(l + 128 * var(--alpha-hover)));
 }
+
 .tab-scroll-wrap {
   flex: 1;
   height: 100%;
   overflow: hidden;
 }
 .tab-list {
-  /* background-color: #1e1e1e; */
+  /* background-color: var(--color-bg-editor); */
   display: flex;
   height: 100%;
   padding-top: 5px;
 }
-.tab-item-box {
+.tab-item {
   display: flex;
   align-items: center;
   gap: 6px;
   /* padding: 5px 5px; */
   height: 100%;
   box-sizing: border-box;
-  color: #969696;
-  background-color: #252526;
-  /* border-right: 1px solid #1e1e1e; */
+  color: var(--color-text-muted);
+  background-color: var(--color-bg-sidebar);
+  /* border-right: 1px solid var(--color-bg-editor); */
   cursor: pointer;
   position: relative;
 }
-.tab-item-box.active {
-  background: #1e1e1e;
-  color: #fff;
+.tab-item.active {
+  background: var(--color-bg-editor);
+  color: var(--color-text-white);
   border-radius: 10px 10px 0 0;
-  border-top: 2px solid #007acc;
+  border-top: 2px solid var(--color-focus);
 }
-.tab-item-box.active_prev {
-  background: #1e1e1e;
-  color: #fff;
+.tab-item.active_prev {
+  background: var(--color-bg-editor);
+  color: var(--color-text-white);
   border-radius: 10px 10px 0 10px;
 }
-.tab-item-box.active + .tab-item-box {
-  background: #1e1e1e;
-  color: #fff;
+.tab-item.active + .tab-item {
+  background: var(--color-bg-editor);
+  color: var(--color-text-white);
   border-radius: 10px 10px 10px 0;
 }
-.tab-item {
+.tab-item.active_prev > div {
+  box-shadow: 0.1px 0 0 0.6px var(--color-bg-sidebar);
+}
+.tab-item.active + .tab-item > div {
+  box-shadow: 0.8px 0 0 1px var(--color-bg-sidebar);
+}
+.tab-item > div {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 0 10px;
   height: 100%;
   box-sizing: border-box;
-  color: #969696;
-  background-color: #252526;
-  /* border-right: 1px solid #1e1e1e; */
+  color: var(--color-text-muted);
+  background-color: var(--color-bg-sidebar);
+  /* border-right: 1px solid var(--color-bg-editor); */
   border-radius: 10px;
-  cursor: pointer;
+  /* cursor: pointer; */
   position: relative;
 }
-.tab-item.active {
-  background: #1e1e1e;
-  color: #fff;
+.tab-item.active > div {
+  background: var(--color-bg-editor);
+  color: var(--color-text-white);
 }
-/* .tab-item.active::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: #007acc;
-} */
-.tab-item:hover:not(.active) {
-  background: #2a2a2b;
-  color: #ccc;
+.tab-item:not(:last-child):not(.active) > div:hover {
+  background: rgb(from var(--alpha-color) r g b / var(--alpha-hover));
+  color: var(--color-text-base);
 }
-.dirty-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ccc;
-  flex-shrink: 0;
+.tab-item:last-child {
+  cursor: default;
 }
+
 .tab-name {
   flex: 1;
   white-space: nowrap;
@@ -337,13 +307,13 @@ onUnmounted(() => {
   line-height: 16px;
 }
 .close-btn:hover {
-  background: #444;
+  background: rgb(from var(--alpha-color) r g b / var(--alpha-hover));
 }
 .context-menu {
   position: fixed;
   z-index: 999;
-  background: #252526;
-  border: 1px solid #444;
+  background: var(--color-bg-sidebar);
+  border: 1px solid var(--color-border);
   padding: 4px 0;
   border-radius: 10px;
   overflow: hidden;
@@ -351,7 +321,7 @@ onUnmounted(() => {
 .menu_item {
   margin: 0 4px;
   padding: 2px 16px;
-  color: #ccc;
+  color: var(--color-text-base);
   font-size:13px;
   cursor: pointer;
   border-radius: 6px;
@@ -360,38 +330,18 @@ onUnmounted(() => {
   flex-direction: row;
 }
 .menu_item:hover {
-  background: #094771;
+  background: rgb(from var(--color-focus) r g b / var(--alpha-colorful));
 }
 .menu_item div{
   padding-left: 30px;
   margin-left: auto;
-  color: #808080;
+  color: var(--color-text-base);
 }
 .menu_line {
   height: 1px;
   margin-top: 4px;
   margin-bottom: 4px;
-  background-color: #444;
+  background-color: var(--color-border);
 }
 </style>
 
-<style>
-.icon_json {
-  width:16px;
-  height:16px;
-  background: #FFF700; /* 这里就是svg最终颜色 */
-  mask: url('../images/json.svg') no-repeat center;
-  -webkit-mask: url('../images/json.svg') no-repeat center; /* 兼容webkit */
-  filter: url(#bold);
-}
-
-
-.icon_js {
-  width:16px;
-  height:16px;
-  background: #FFF700; /* 这里就是svg最终颜色 */
-  mask: url('../images/javascript.svg') no-repeat center;
-  -webkit-mask: url('../images/javascript.svg') no-repeat center; /* 兼容webkit */
-}
-
-</style>

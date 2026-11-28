@@ -84,3 +84,38 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* hover 颜色遮罩 */
+.btn-hover {
+  position: relative;
+  overflow: hidden;
+  /* background: transparent;
+  color: var(--color-aux-btn-text);
+  padding: var(--btn-padding-icon);
+  border-radius: var(--btn-radius);
+  border: none;
+  cursor: pointer;
+  transition: color 0.12s ease; */
+}
+
+/* 遮罩层：::before 伪元素 */
+.btn-hover::before {
+  content: ""; /* 伪元素必须要有content，空字符串即可 */
+  position: absolute;
+  inset: 0; /* top:0;right:0;bottom:0;left:0; 铺满父元素 */
+  background-color: var(--overlay-hover);
+  opacity: 0; /* 默认完全透明，看不见 */
+  transition: opacity 0.12s ease;
+  pointer-events: none; /* 不捕获鼠标事件，点击穿透到底层按钮 */
+}
+
+/* hover时，显示遮罩 */
+.btn-hover:hover::before {
+  opacity: 1;
+  /* color: var(--color-aux-btn-text-hover); */
+}
+
+/* 点击active状态，切换遮罩颜色 */
+.btn-hover:active::before {
+  background-color: var(--overlay-active);
+}
