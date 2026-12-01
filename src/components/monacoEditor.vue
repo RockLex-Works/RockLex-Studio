@@ -3,23 +3,42 @@
 </template>
 
 <script lang="ts">
-
-import { defineComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { editorProps } from './monacoEditorType'
+import { defineComponent, onBeforeUnmount, onMounted, ref, watch, toRaw } from 'vue'
+import { editorProps } from '@/composables/monacoEditorType'
 import jsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker'
 import cssWorker from 'monaco-editor/esm/vs/language/css/css.worker?worker'
 import htmlWorker from 'monaco-editor/esm/vs/language/html/html.worker?worker'
 import tsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker'
-// import pyWorker from './py.worker?worker'
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 import * as monaco from 'monaco-editor'
 import type { editor } from 'monaco-editor'
+import { monacoModelManager } from '@/composables/monacoModelManager'
 
-// 定义父组件可以调用的方法类型
+// ========== 全局一次性配置 ==========
+// @ts-ignore
+self.MonacoEnvironment = {
+  getWorker(_: string, label: string) {
+    if (label === 'json') return new jsonWorker()
+    if (['css', 'scss', 'less'].includes(label)) return new cssWorker()
+    if (['html', 'handlebars', 'razor'].includes(label)) return new htmlWorker()
+    if (['typescript', 'javascript'].includes(label)) return new tsWorker()
+    return new EditorWorker()
+  },
+}
+monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({
+  noSemanticValidation: true,
+  noSyntaxValidation: false,
+})
+monaco.languages.typescript.javascriptDefaults.setCompilerOptions({
+  target: monaco.languages.typescript.ScriptTarget.ES2020,
+  allowNonTsExtensions: true,
+})
+
 export interface MonacoEditorExposed {
   loadFile: (fp: string, content: string, lang: string) => void
   disposeFileModel: (fp: string) => void
   getEditor: () => editor.IStandaloneCodeEditor | null
+  clear: () => void
 }
 
 export default defineComponent({
@@ -27,45 +46,21 @@ export default defineComponent({
   props: editorProps,
   emits: ['update:modelValue', 'change', 'editor-mounted'],
   setup(props, { emit, expose }) {
-    // @ts-ignore
-    self.MonacoEnvironment = {
-      getWorker(_: string, label: string) {
-        if (label === 'json') {
-          return new jsonWorker()
-        }
-        if (['css', 'scss', 'less'].includes(label)) {
-          return new cssWorker()
-        }
-        if (['html', 'handlebars', 'razor'].includes(label)) {
-          return new htmlWorker()
-        }
-        if (['typescript', 'javascript'].includes(label)) {
-          return new tsWorker()
-        }
-        // if (['python'].includes(label)) {
-        //   return new pyWorker()
-        // }
-        return new EditorWorker()
-      },
-    }
-    let editor: editor.IStandaloneCodeEditor
-    const codeEditBox = ref()
+    let editor: editor.IStandaloneCodeEditor | null = null
+    const codeEditBox = ref<HTMLElement | null>(null)
 
-    // 新增：model缓存、视图状态缓存
-    const modelCache = new Map<string, editor.ITextModel>()
+    // 当前这个编辑器视图的缓存：
+    // viewStateCache：路径 -> 视图状态（光标、滚动、折叠）【视图私有】
     const viewStateCache = new Map<string, editor.ICodeEditorViewState | null>()
+    // uri字符串 → 业务filePath
+    const uriToFilePath = new Map<string, string>()
+    // trackFiles：记录本视图打开过哪些文件，卸载时统一release计数
+    const trackFiles = new Set<string>()
 
     const init = () => {
-      monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({
-        noSemanticValidation: true,
-        noSyntaxValidation: false,
-      })
-      monaco.languages.typescript.javascriptDefaults.setCompilerOptions({
-        target: monaco.languages.typescript.ScriptTarget.ES2020,
-        allowNonTsExtensions: true,
-      })
-      // model:null，不再初始化value，多文件模式
-      editor = monaco.editor.create(codeEditBox.value, {
+      const dom = toRaw(codeEditBox.value)
+      if (!dom) return
+      editor = monaco.editor.create(dom, {
         ...props.options,
         model: null,
         language: props.language,
@@ -73,7 +68,7 @@ export default defineComponent({
         automaticLayout: true,
       })
       editor.onDidChangeModelContent(() => {
-        const value = editor.getValue()
+        const value = editor!.getValue()
         emit('update:modelValue', value)
         emit('change', value)
       })
@@ -81,93 +76,105 @@ export default defineComponent({
     }
 
     /**
-     * 加载文件，复用model，保留撤销栈、光标、滚动
-     * @param filePath 唯一文件路径
-     * @param content 文件文本
-     * @param lang 语言
+     * VSCode风格加载文件：共用model，各自保留视图状态
      */
     const loadFile = (filePath: string, content: string, lang: string) => {
       if (!editor) return
       const currentModel = editor.getModel()
-      const currentPath = currentModel?.uri.path
-      if (currentPath) {
-        viewStateCache.set(currentPath, editor.saveViewState())
+
+      // 切换前保存当前文件视图状态
+      if (currentModel) {
+        const uriStr = currentModel.uri.toString()
+        const currentFp = uriToFilePath.get(uriStr)
+        if (currentFp) {
+          viewStateCache.set(currentFp, editor.saveViewState())
+        }
       }
 
-      let model = modelCache.get(filePath)
-      if (!model) {
-        const uri = monaco.Uri.parse(`file://${filePath}`)
-        model = monaco.editor.createModel(content, lang, uri)
-        modelCache.set(filePath, model)
-      }
+      // 向全局管理器申请model（引用+1，存在复用）
+      const model = monacoModelManager.acquire(filePath, content, lang)
+      trackFiles.add(filePath)
+      uriToFilePath.set(model.uri.toString(), filePath)
 
       editor.setModel(model)
-      const savedView = viewStateCache.get(filePath)
-      if (savedView) {
-        editor.restoreViewState(savedView)
-      }
-      editor.focus()
+      // 先把当前editor存到局部常量，闭包捕获
+      const currentEditor = editor
+      requestAnimationFrame(() => {
+        if (!currentEditor) return
+        const savedView = viewStateCache.get(filePath)
+        if (savedView) {
+          currentEditor.restoreViewState(savedView)
+        }
+        currentEditor.focus()
+      })
     }
 
     /**
-     * 关闭tab，销毁model释放内存
+     * 关闭tab：释放本视图对这个文件的引用计数
+     * 计数归零自动销毁model
      */
     const disposeFileModel = (filePath: string) => {
-      const model = modelCache.get(filePath)
-      if (model) {
-        model.dispose()
-        modelCache.delete(filePath)
-      }
+      monacoModelManager.release(filePath)
+      trackFiles.delete(filePath)
       viewStateCache.delete(filePath)
     }
 
-    // 对外暴露方法给父组件调用
+    const clear = () => {
+      if (!editor) return
+      editor.setModel(null)
+    }
+
     expose({
       loadFile,
       disposeFileModel,
-      getEditor: () => editor
+      getEditor: () => editor,
+      clear
     })
 
     watch(
       () => props.modelValue,
       newValue => {
-        if (editor) {
-          const activeModel = editor.getModel()
-          if (!activeModel) {
-            editor.setValue(newValue ?? '')
-            return
-          }
-          const value = activeModel.getValue()
-          if (newValue !== value) {
-            activeModel.setValue(newValue)
-          }
+        if (!editor) return
+        const activeModel = editor.getModel()
+        if (!activeModel) {
+          editor.setValue(newValue ?? '')
+          return
+        }
+        const value = activeModel.getValue()
+        if (newValue !== value) {
+          activeModel.setValue(newValue)
         }
       }
     )
     watch(
       () => props.options,
       newValue => {
-        editor.updateOptions(newValue)
+        editor?.updateOptions(newValue)
       },
       { deep: true }
     )
     watch(
       () => props.language,
       newValue => {
-        const m = editor.getModel()
+        const m = editor?.getModel()
         if (m) monaco.editor.setModelLanguage(m, newValue)
       }
     )
 
     onBeforeUnmount(() => {
-      modelCache.forEach(m => m.dispose())
-      modelCache.clear()
+      // 组件销毁：把本视图所有打开过的文件全部release引用
+      for (const fp of trackFiles) {
+        monacoModelManager.release(fp)
+      }
+      trackFiles.clear()
       viewStateCache.clear()
-      editor.dispose()
+      editor?.dispose()
     })
+
     onMounted(() => {
       init()
     })
+
     return { codeEditBox }
   },
 })

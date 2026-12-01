@@ -34,7 +34,7 @@
 
     <!-- 递归调用自己 -->
     <div v-if="node.props.isDir && props.expandedSet.has(node.getFullPath())" class="children">
-      <FileTreeNode
+      <FileNode
         v-for="child in node.props.children"
         :key="child.getFullPath()"
         :node="child"
@@ -49,14 +49,14 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { FileTreeNodeObj } from '@/types/fileTree'
+import { FileNodeObj } from '@/types/fileNode.ts'
 
 import SvgIcons from './SvgIcons.vue'
 
 import { getfileIconStyle } from '@/utils/file_types'
 
 const props = defineProps<{
-  node: FileTreeNodeObj
+  node: FileNodeObj
   selectedPath: string
   expandedSet: Set<string>
 }>()
@@ -65,22 +65,22 @@ const emit = defineEmits(['select','mouse-right'])
 
 // const expandedSet = ref<Set<string>>(new Set())
 
-// 把API返回的原始属性传入FileTreeNode构造函数
-function toFileTreeNode(rawNode: { isDir: boolean, path: { dir: string, name: string, ext: string }, children: FileTreeNodeObj[] | null }): FileTreeNodeObj {
-  return new FileTreeNodeObj({
+// 把API返回的原始属性传入FileNode构造函数
+function toFileNode(rawNode: { isDir: boolean, path: { dir: string, name: string, ext: string }, children: FileNodeObj[] | null }): FileNodeObj {
+  return new FileNodeObj({
     isDir: rawNode.isDir,
     path: rawNode.path,
     children: null
   })
 }
 
-async function expandNode(node: FileTreeNodeObj) {
+async function expandNode(node: FileNodeObj) {
   if (!node.props.isDir) return
   if (node.props.children !== null) return
   const children = await window.fileAPI?.loadDirChildren(node.getFullPath())
   if (!children) return
 
-  const treeNodeList = children.map(raw => toFileTreeNode(raw))
+  const treeNodeList = children.map(raw => toFileNode(raw))
 
   // 拷贝数组，避免直接修改原始响应式对象
   const sorted = [...treeNodeList].sort((a, b) => {
@@ -94,7 +94,7 @@ async function expandNode(node: FileTreeNodeObj) {
   node.props.children = sorted
 }
 
-async function handleClickNode(node: FileTreeNodeObj) {
+async function handleClickNode(node: FileNodeObj) {
   if (node.props.isDir) {
     if (node.props.children === null) {
       await expandNode(node)
@@ -112,11 +112,11 @@ async function handleClickNode(node: FileTreeNodeObj) {
 }
 
 // 接收子组件往上冒泡的选中事件，继续向上传递
-function handleTreeSelect(node: FileTreeNodeObj) {
+function handleTreeSelect(node: FileNodeObj) {
   emit('select', node)
 }
 
-function rightClick(e: MouseEvent, node: FileTreeNodeObj | null) {
+function rightClick(e: MouseEvent, node: FileNodeObj | null) {
   emit('mouse-right', e, node)
 }
 </script>

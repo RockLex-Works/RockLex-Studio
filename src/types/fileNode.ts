@@ -1,21 +1,36 @@
 
-type PathInfo = { dir: string; name: string; ext: string }
-type FileTreeNodeProps = {
-  isDir: boolean
+export type PathInfo = { dir: string; name: string; ext: string }
+type RawFileNodeProps = {
+  isDir?: boolean
+  children?: FileNodeObj[] | null
   path: PathInfo
-  children: FileTreeNodeObj[] | null
+  dirty?: boolean
+  preview?: boolean
 }
 
-export class FileTreeNodeObj {
-  public props: FileTreeNodeProps
+// 实例保存的props：所有字段一定存在，没有可选
+export type FileNodeProps = {
+  isDir: boolean
+  children: FileNodeObj[] | null
+  path: PathInfo
+  dirty: boolean
+  preview: boolean
+}
+
+export class FileNodeObj {
+  public props: FileNodeProps
 
   constructor(
-    rawProps: {
-      isDir: boolean
-      path: PathInfo
-      children: FileTreeNodeObj[] | null
-    }
+    rawProps: RawFileNodeProps
   ) {
+    // 补默认值
+    const initProps: Required<FileNodeProps> = {
+      isDir: false,
+      children: null,
+      dirty: false,
+      preview: false,
+      ...rawProps,
+    }
     // ===== 闭包私有，不属于实例 this！=====
     let _isNormalizing = false
 
@@ -39,7 +54,7 @@ export class FileTreeNodeObj {
     })
 
     this.props = {
-      ...rawProps,
+      ...initProps,
       path: watchedPath,
     }
 
@@ -62,6 +77,27 @@ export class FileTreeNodeObj {
       return `${this.props.path.name}`
     }
     return `${this.props.path.name}.${this.props.path.ext}`
+  }
+  rename(new_name: string): void {
+    this.props.path.name = new_name;
+  }
+
+  changeExt(new_ext: string): void {
+    this.props.path.ext = new_ext;
+  }
+
+  changedir(new_dir: string): void {
+    this.props.path.dir = new_dir;
+  }
+
+  clone(): FileNodeObj {
+    return new FileNodeObj({
+      isDir: this.props.isDir,
+      children: this.props.children,
+      path: { dir: this.props.path.dir, name: this.props.path.name, ext: this.props.path.ext },
+      dirty: this.props.dirty,
+      preview: this.props.preview
+    });
   }
 }
 

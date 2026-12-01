@@ -8,8 +8,7 @@
           :key="tab.getFullPath()"
           class="tab-item"
           :class="{
-            active: tabPathJoin(activePath) == tabPathJoin(tab.props.path),
-            active_prev: tabs[index+1]? tabPathJoin(activePath) == tabPathJoin(tabs[index+1]!.props.path) : false,
+            active: PathInfoJoin(activePath) == PathInfoJoin(tab.props.path)
             }"
           @click="$emit('update:activePath', tab.props.path)"
           @mousedown.middle="$emit('close', tab.props.path)"
@@ -67,34 +66,34 @@
 <script lang="ts" setup>
 import { ref, watch, onMounted, onUnmounted, nextTick, computed } from 'vue'
 
-import { TabItem } from '@/types/TabItem'
-import type { TabPath } from '@/types/TabItem'
+import  { FileNodeObj } from '@/types/fileNode'
+import type { PathInfo } from '@/types/fileNode'
 
 import { getfileIconStyle } from '@/utils/file_types'
 
 
-function tabPathJoin(path: TabPath) {
+function PathInfoJoin(path: PathInfo) {
   return path.dir+'/'+path.name+'.'+path.ext;
 }
 
 
 
 const props = defineProps<{
-  tabs: TabItem[]
-  activePath: TabPath
+  tabs: FileNodeObj[]
+  activePath: PathInfo
 }>()
 const emit = defineEmits<{
-  'update:activePath': [path: TabPath]
-  close: [path: TabPath]
-  closeOthers: [path: TabPath]
+  'update:activePath': [path: PathInfo]
+  close: [path: PathInfo]
+  closeOthers: [path: PathInfo]
   closeAll: []
-  create: [tab: TabItem]
-  open: [tab: TabItem]
+  create: [tab: FileNodeObj]
+  open: [tab: FileNodeObj]
 }>()
 
 
-const new_file = new TabItem({ path: { dir: 'D:/vue_code_test', name: 'Untitled',  ext: ''}, dirty: true, preview: false });
-const test_file = new TabItem({ path: { dir: 'D:/vue_code_test', name: 'command',  ext: 'js'}, dirty: true, preview: false });
+const new_file = new FileNodeObj({ path: { dir: 'D:/vue_code_test', name: 'Untitled',  ext: ''}, dirty: true, preview: false });
+const test_file = new FileNodeObj({ path: { dir: 'D:/vue_code_test', name: 'command',  ext: 'js'}, dirty: true, preview: false });
 
 const scrollWrapRef = ref<HTMLDivElement | null>(null)
 const tabListRef = ref<HTMLDivElement | null>(null)
@@ -105,7 +104,7 @@ const contextMenu = ref<{
   show: boolean
   x: number
   y: number
-  targetPath: TabPath | null
+  targetPath: PathInfo | null
 }>({
   show: false,
   x: 0,
@@ -135,7 +134,7 @@ function handleWheel(e: WheelEvent) {
 }
 
 // 右键菜单
-function openContextMenu(e: MouseEvent, path: TabPath | null ) {
+function openContextMenu(e: MouseEvent, path: PathInfo | null ) {
   contextMenu.value = {
     show: true,
     x: e.clientX,
@@ -225,7 +224,7 @@ onUnmounted(() => {
   /* background-color: var(--color-bg-editor); */
   display: flex;
   height: 100%;
-  padding-top: 5px;
+  padding: 5px 1px 0;
 }
 .tab-item {
   display: flex;
@@ -235,33 +234,43 @@ onUnmounted(() => {
   height: 100%;
   box-sizing: border-box;
   color: var(--color-text-muted);
-  background-color: var(--color-bg-sidebar);
+  /* background-color: var(--color-bg-sidebar); */
   /* border-right: 1px solid var(--color-bg-editor); */
   cursor: pointer;
   position: relative;
+  padding: 3px;
 }
 .tab-item.active {
-  background: var(--color-bg-editor);
+  position: relative;
+  background-color: var(--color-bg-editor);
   color: var(--color-text-white);
   border-radius: 10px 10px 0 0;
   border-top: 2px solid var(--color-focus);
 }
-.tab-item.active_prev {
-  background: var(--color-bg-editor);
-  color: var(--color-text-white);
-  border-radius: 10px 10px 0 10px;
+
+.tab-item.active::before {
+  content: '';
+  width: 11px;
+  height: 10px;
+  display: block;
+  position: absolute;
+  left: -10px;
+  bottom: 0px;
+  clip-path: path('M 10.5,10 L 0,10 A 10,10 0 0 0 10,0 L 10.5,0 Z');
+  background-color: var(--color-bg-editor);
 }
-.tab-item.active + .tab-item {
-  background: var(--color-bg-editor);
-  color: var(--color-text-white);
-  border-radius: 10px 10px 10px 0;
+.tab-item.active::after {
+  content: '';
+  width: 11px;
+  height: 10px;
+  display: block;
+  position: absolute;
+  right: -10px;
+  bottom: 0px;
+  clip-path: path('M 0.5,10 L 0.5,0 L 1,0 A 10,10 0 0 0 11,10 Z');
+  background-color: var(--color-bg-editor);
 }
-.tab-item.active_prev > div {
-  box-shadow: 0.1px 0 0 0.6px var(--color-bg-sidebar);
-}
-.tab-item.active + .tab-item > div {
-  box-shadow: 0.8px 0 0 1px var(--color-bg-sidebar);
-}
+
 .tab-item > div {
   display: flex;
   align-items: center;
@@ -272,7 +281,7 @@ onUnmounted(() => {
   color: var(--color-text-muted);
   background-color: var(--color-bg-sidebar);
   /* border-right: 1px solid var(--color-bg-editor); */
-  border-radius: 10px;
+  border-radius: 8px;
   /* cursor: pointer; */
   position: relative;
 }
