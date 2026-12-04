@@ -15,11 +15,11 @@
           @contextmenu.stop.prevent="openContextMenu($event, tab.props.path)"
           :title="tab.getFullPath()"
         >
-          <div
-            class="tab-item"
-          >
+          <div>
             <!-- 文件图标 -->
-            <span :style="getfileIconStyle(tab.props.path.ext, '16px')"></span>
+            <!-- <span :style="getfileIconStyle(tab.props.path.ext, '16px')"></span> -->
+            <FileTypesIcon :ext="tab.props.path.ext"/>
+            
             <!-- 文件名 -->
             <span class="tab-name" :class="{ preview: tab.props.preview }">{{ tab.getFileName() }}</span>
             <!-- 关闭按钮 -->
@@ -29,9 +29,9 @@
         </div>
 
         <!-- 确保最后一个标签有圆角矩形样式 -->
-        <div class="tab-item">
-          <div class="tab-item"></div>
-        </div>
+        <!-- <div class="tab-item">
+          <div></div>
+        </div> -->
 
       </div>
     </div>
@@ -69,7 +69,7 @@ import { ref, watch, onMounted, onUnmounted, nextTick, computed } from 'vue'
 import  { FileNodeObj } from '@/types/fileNode'
 import type { PathInfo } from '@/types/fileNode'
 
-import { getfileIconStyle } from '@/utils/file_types'
+import FileTypesIcon from '@/components/icons/FileTypes.vue'
 
 
 function PathInfoJoin(path: PathInfo) {

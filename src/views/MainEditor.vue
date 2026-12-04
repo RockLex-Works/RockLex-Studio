@@ -144,7 +144,6 @@ import FileTree from '@/components/FileTree.vue'
 import  { FileNodeObj } from '@/types/fileNode'
 import type { PathInfo } from '@/types/fileNode'
 
-import SvgIcons from '@/components/SvgIcons.vue'
 import WindowBtn from '@/components/WindowBtn.vue'
 
 import TopMenuBar from '@/components/TopMenuBar.vue'

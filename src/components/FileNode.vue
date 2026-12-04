@@ -11,11 +11,12 @@
 
       <span class="arrow">
         <div v-if="node.props.isDir" >
-          <SvgIcons src="@/images/other/down.svg" width="11.5px" height="11.5px" v-if="expandedSet.has(node.getFullPath())"/>
-          <SvgIcons src="@/images/other/right.svg" width="11.5px" height="11.5px" v-if="!expandedSet.has(node.getFullPath())"/>
+          <OtherIcon type="down" width="11.5px" height="11.5px" v-if="expandedSet.has(node.getFullPath())"/>
+          <OtherIcon type="right" width="11.5px" height="11.5px" v-if="!expandedSet.has(node.getFullPath())"/>
         </div>
         <div v-else>
-          <div :style="getfileIconStyle(node.props.path.ext, '11.5px')"></div>
+          <!-- <div :style="getfileIconStyle(node.props.path.ext, '11.5px')"></div> -->
+           <FileTypesIcon :ext="node.props.path.ext"/>
         </div>
       </span>
 
@@ -51,9 +52,9 @@
 import { ref } from 'vue'
 import { FileNodeObj } from '@/types/fileNode.ts'
 
-import SvgIcons from './SvgIcons.vue'
 
-import { getfileIconStyle } from '@/utils/file_types'
+import FileTypesIcon from '@/components/icons/FileTypes.vue'
+import OtherIcon from '@/components/icons/Other.vue'
 
 const props = defineProps<{
   node: FileNodeObj

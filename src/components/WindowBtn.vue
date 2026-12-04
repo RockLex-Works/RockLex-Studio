@@ -1,29 +1,25 @@
 <template>
     <div class="window-btns menu_click" v-if="systemPlatform == 'Windows'">
     <button class="window-btns-none" @click="minimize">
-        <!-- &#xE921; -->
-        <SvgIcons src="@/images/window/minimize.svg" width="10.5px" height="10.5px"/>
+      <WindowIcon type="minimize" width="10.5px" height="10.5px"/>
     </button>
     <button class="window-btns-none" @click="toggleMax">
-        <div v-if="!winIsMax">
-        <!-- &#xE922; -->
-            <SvgIcons src="@/images/window/maximize.svg" width="10px" height="10px"/>
-        </div>
-        <div v-if="winIsMax">
-        <!-- &#xE923; -->
-        <SvgIcons src="@/images/window/restore.svg" width="10px" height="10px"/>
-        </div>
+      <div v-if="!winIsMax">
+        <WindowIcon type="maximize" width="10px" height="10px"/>
+      </div>
+      <div v-if="winIsMax">
+        <WindowIcon type="restore" width="10px" height="10px"/>
+      </div>
     </button>
     <button class="window-btns-close" @click="close" id="close" style="">
-        <!-- &#xE8BB; -->
-        <SvgIcons src="@/images/window/close.svg" width="10px" height="10px"/>
+      <WindowIcon type="close" width="10px" height="10px"/>
     </button>
     </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
-import SvgIcons from '@/components/SvgIcons.vue'
+import WindowIcon from '@/components/icons/Window.vue'
 
 const systemPlatform = ref<string>("unknown");
 const winIsMax = ref<boolean>(false);

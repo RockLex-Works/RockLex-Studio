@@ -9,8 +9,8 @@
       @click="handleClickNode(node)"
     >
       <span class="arrow" v-if="node.props.isDir">
-        <SvgIcons src="@/images/other/down.svg" width="10.5px" height="10.5px" v-if="expandedSet.has(node.getFullPath())"/>
-        <SvgIcons src="@/images/other/right.svg" width="10.5px" height="10.5px" v-if="!expandedSet.has(node.getFullPath())"/>
+        <OtherIcon type="down" width="11.5px" height="11.5px" v-if="expandedSet.has(node.getFullPath())"/>
+        <OtherIcon type="right" width="11.5px" height="11.5px" v-if="!expandedSet.has(node.getFullPath())"/>
       </span>
 
       <span class="icon">
@@ -46,7 +46,7 @@ import { FileNodeObj } from '@/types/fileNode.ts'
 
 import FileNode from './FileNode.vue'
 
-import SvgIcons from './SvgIcons.vue'
+import OtherIcon from '@/components/icons/Other.vue'
 
 const props = defineProps<{
   nodeList: FileNodeObj[]
