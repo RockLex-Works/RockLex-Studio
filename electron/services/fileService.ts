@@ -10,8 +10,8 @@ let currentFilePath: string | null = null
 
 // ============ 纯业务函数（可复用，不直接绑定IPC） ============
 /** 打开文件对话框 + 读取文件 */
-async function openFile(filters?: Electron.FileFilter[]) {
-	const result = await dialog.showOpenDialog({
+async function openFile(parentWin: BrowserWindow | null, filters?: Electron.FileFilter[]) {
+	const result = await dialog.showOpenDialog(parentWin, {
 		properties: ['openFile'],
 		filters: filters ?? [
 			{ name: '所有文件', extensions: ['*'] },
@@ -26,15 +26,15 @@ async function openFile(filters?: Electron.FileFilter[]) {
 	})
 	if (result.canceled || result.filePaths.length === 0) return null
 	const filePath = result.filePaths[0]
-	return openByPath(filePath)
+	return openByPath(parentWin, filePath)
 	// const content = await readFile(filePath, 'utf-8')
 	// currentFilePath = filePath
 	// return { content, filePath: { dir: path.dirname(filePath), name: path.parse(filePath).name, ext: path.parse(filePath).ext.slice(1) } }
 }
 
 /** 另存为业务逻辑 */
-async function saveAsFile(content: string) {
-	const result = await dialog.showSaveDialog({
+async function saveAsFile(parentWin: BrowserWindow | null, content: string) {
+	const result = await dialog.showSaveDialog(parentWin, {
 		title: '另存为',
 		filters: [
 			{ name: '所有文件', extensions: ['*'] },
@@ -74,8 +74,8 @@ async function getCurrentPath() {
 	return currentFilePath
 }
 
-async function openDir() {
-	const res = await dialog.showOpenDialog({properties:['openDirectory']})
+async function openDir(parentWin: BrowserWindow | null) {
+	const res = await dialog.showOpenDialog(parentWin, {properties:['openDirectory']})
 	if(res.canceled) return null
 	const fullDirPath = res.filePaths[0]
 	const dir = path.dirname(fullDirPath)
@@ -83,11 +83,11 @@ async function openDir() {
 	return { filePath: { dir: dir, name: name, ext: ""} }
 }
 
-async function openByPath(fullPath: string) {
+async function openByPath(parentWin: BrowserWindow | null, fullPath: string) {
   try{
 	const binary = await isBin(fullPath)
 	if (binary) {
-		const res = await dialog.showMessageBox({
+		const res = await dialog.showMessageBox(parentWin, {
 			type: 'warning',
 			title: 'RockLex Studio',
 			message: '打开文件警告',
@@ -171,11 +171,11 @@ async function isBin(filePath: string): Promise<boolean> {
 // ============ IPC 注册入口（导出给main调用） ============
 export function fileIpc() {
 	// 文件操作IPC
-	ipcMain.handle('file:open', async (_event, filters?: Electron.FileFilter[]) => {
-		return openFile(filters)
+	ipcMain.handle('file:open', async (event, filters?: Electron.FileFilter[]) => {
+		return openFile(BrowserWindow.fromWebContents(event.sender), filters)
 	})
 
-	ipcMain.handle('file:save', async (_event, content: string, filePath: string) => {
+	ipcMain.handle('file:save', async (_ev, content: string, filePath: string) => {
         try{
 		    return saveFile(content, filePath)
         }catch(e){
@@ -184,8 +184,8 @@ export function fileIpc() {
         }
 	})
 
-	ipcMain.handle('file:saveAs', async (_event, content: string) => {
-		return saveAsFile(content)
+	ipcMain.handle('file:saveAs', async (event, content: string) => {
+		return saveAsFile(BrowserWindow.fromWebContents(event.sender), content)
 	})
 
 	ipcMain.handle('file:new', async () => {
@@ -196,15 +196,15 @@ export function fileIpc() {
 		return getCurrentPath()
 	})
 
-	ipcMain.handle('file:openByPath', async (_evt, fullPath: string)=>{
-		return openByPath(fullPath)
+	ipcMain.handle('file:openByPath', async (event, fullPath: string)=>{
+		return openByPath(BrowserWindow.fromWebContents(event.sender), fullPath)
 	})
 	
-	ipcMain.handle('file:openDir', async ()=>{
-		return openDir()
+	ipcMain.handle('file:openDir', async (event)=>{
+		return openDir(BrowserWindow.fromWebContents(event.sender))
 	})
 
-	ipcMain.handle('file:loadDirChildren', async (_evt, dirPath: string) => {
+	ipcMain.handle('file:loadDirChildren', async (_ev, dirPath: string) => {
 		try {
 			return await loadDirChildren(dirPath)
 		} catch (e) {
