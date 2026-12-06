@@ -423,6 +423,7 @@ header {
   flex-direction: column;
   width: 100%;
   height: 100%;
+  min-height:0;
 }
 
 .file-explorer > div:not(.file-tree-wrap){
@@ -446,26 +447,7 @@ header {
 }
 .file-tree-wrap {
   flex: 1;
-  overflow: auto;
-  min-height:0
-}
-
-</style>
-
-<style>
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.2);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-button{
-  display:none;
+  min-height:0;
 }
 
 </style>

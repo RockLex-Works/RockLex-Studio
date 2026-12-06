@@ -52,6 +52,9 @@
   --alpha-colorful: 0.3;
 
   --window-close: #E81123;
+  --color-scroll-slider: rgba(121, 121, 121, 0.4);
+  --color-scroll-slider-hover: rgba(100, 100, 100, 0.7);
+  --color-scroll-slider-active: rgba(191, 191, 191, 0.4);
 
   /* --------------------------
      2. 业务语义层变量（所有组件、页面统一使用这一层！）

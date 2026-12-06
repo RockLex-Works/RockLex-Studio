@@ -1,0 +1,12 @@
+/* 滚动条样式 */
+.os-scrollbar {
+  --os-size: 12px;
+  --os-handle-border-radius: 4px;
+  --os-handle-bg: var(--color-scroll-slider);
+  --os-handle-bg-hover: var(--color-scroll-slider-hover);
+  --os-handle-bg-active: var(--color-scroll-slider-active);
+}
+
+.os-scrollbar-auto-hide.os-scrollbar-auto-hide-hidden {
+  transition: all 1.2s ease;
+}

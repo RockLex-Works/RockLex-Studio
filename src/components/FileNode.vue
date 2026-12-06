@@ -125,11 +125,11 @@ function rightClick(e: MouseEvent, node: FileNodeObj | null) {
 <style scoped>
 .tree-node {
   position: relative;
-  padding-left: 6px;
+  padding-left: 5px;
 }
 .node-row {
   display: flex;
-  gap: 6px;
+  gap: 3px;
   cursor: pointer;
   /* padding: 3px 0; */
   position: relative;
@@ -151,8 +151,10 @@ function rightClick(e: MouseEvent, node: FileNodeObj | null) {
   overflow: hidden;    /* 超出容器直接隐藏 */
   text-overflow: ellipsis; /* 末尾显示 ... */
 }
+
 .arrow div {
-  display: inline-block;
-  margin: auto;
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
 </style>

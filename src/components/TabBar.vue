@@ -1,47 +1,47 @@
 <template>
   <div class="vscode-tabbar">
     <!-- Tab滚动容器 -->
-    <div ref="scrollWrapRef" class="tab-scroll-wrap" @wheel.prevent="handleWheel" @contextmenu.prevent="openContextMenu($event, null)">
-      <div ref="tabListRef" class="tab-list">
-        <div
-          v-for="(tab, index) in tabs"
-          :key="tab.getFullPath()"
-          class="tab-item"
-          :class="{
-            active: PathInfoJoin(activePath) == PathInfoJoin(tab.props.path)
-            }"
-          @click="$emit('update:activePath', tab.props.path)"
-          @mousedown.middle="$emit('close', tab.props.path)"
-          @contextmenu.stop.prevent="openContextMenu($event, tab.props.path)"
-          :title="tab.getFullPath()"
-        >
-          <div>
-            <!-- 文件图标 -->
-            <!-- <span :style="getfileIconStyle(tab.props.path.ext, '16px')"></span> -->
-            <FileTypesIcon :ext="tab.props.path.ext"/>
-            
-            <!-- 文件名 -->
-            <span class="tab-name" :class="{ preview: tab.props.preview }">{{ tab.getFileName() }}</span>
-            <!-- 关闭按钮 -->
-            <span  v-if="!tab.props.dirty" class="close-btn" @click.stop="$emit('close', tab.props.path)">×</span>
-            <span  v-if="tab.props.dirty" class="close-btn" @click.stop="$emit('close', tab.props.path)">●</span>
+    <div ref="scrollWrapRef" class="tab-scroll-wrap" @contextmenu.prevent="openContextMenu($event, null)">
+      <OverlayScrollbarsComponent
+        ref="scrollRef"
+        defer
+        class="scroll-box"
+        :options="{
+          scrollbars: {
+            autoHide: 'leave',
+            autoHideDelay: 0,
+            scrollMomentum: true
+          }
+        }"
+        @os-initialized="onOsInit"
+      >
+        <div ref="tabListRef" class="tab-list">
+          <div
+            v-for="(tab, index) in tabs"
+            :key="tab.getFullPath()"
+            class="tab-item"
+            :class="{
+              active: PathInfoJoin(activePath) == PathInfoJoin(tab.props.path)
+              }"
+            @click="$emit('update:activePath', tab.props.path)"
+            @mousedown.middle="$emit('close', tab.props.path)"
+            @contextmenu.stop.prevent="openContextMenu($event, tab.props.path)"
+            :title="tab.getFullPath()"
+          >
+            <div>
+              <!-- 文件图标 -->
+              <FileTypesIcon :ext="tab.props.path.ext"/>
+              
+              <!-- 文件名 -->
+              <span class="tab-name" :class="{ preview: tab.props.preview }">{{ tab.getFileName() }}</span>
+              <!-- 关闭按钮 -->
+              <span  v-if="!tab.props.dirty" class="close-btn" @click.stop="$emit('close', tab.props.path)">×</span>
+              <span  v-if="tab.props.dirty" class="close-btn" @click.stop="$emit('close', tab.props.path)">●</span>
+            </div>
           </div>
         </div>
-
-        <!-- 确保最后一个标签有圆角矩形样式 -->
-        <!-- <div class="tab-item">
-          <div></div>
-        </div> -->
-
-      </div>
+      </OverlayScrollbarsComponent>
     </div>
-
-    <!-- 左滚动按钮 -->
-    <button v-if="showScrollLeft" class="scroll-btn scroll-btn-left" @click="scrollLeft">‹</button>
-
-    <!-- 右滚动按钮 -->
-    <button v-if="showScrollRight" class="scroll-btn scroll-btn-right" @click="scrollRight">›</button>
-
     <!-- 右键菜单 -->
     <div
       v-if="contextMenu.show"
@@ -71,12 +71,37 @@ import type { PathInfo } from '@/types/fileNode'
 
 import FileTypesIcon from '@/components/icons/FileTypes.vue'
 
+import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
+import type { OverlayScrollbars } from 'overlayscrollbars'
+
+const scrollRef = ref<InstanceType<typeof OverlayScrollbarsComponent> | null>(null)
+let osInstance: OverlayScrollbars | null = null
+let viewport: HTMLElement | null = null
+
+function handleWheel(e: WheelEvent) {
+  if (e.shiftKey) return
+  e.preventDefault()
+  const delta = e.deltaY * 0.4
+  viewport?.scrollBy({
+    left: delta,
+    behavior: 'auto'
+  })
+}
+
+function onOsInit(instance: OverlayScrollbars) {
+  osInstance = instance
+  viewport = instance.elements().viewport
+  viewport?.addEventListener('wheel', handleWheel, { passive: false })
+}
+
+onUnmounted(() => {
+  viewport?.removeEventListener('wheel', handleWheel)
+})
+  
 
 function PathInfoJoin(path: PathInfo) {
   return path.dir+'/'+path.name+'.'+path.ext;
 }
-
-
 
 const props = defineProps<{
   tabs: FileNodeObj[]
@@ -120,17 +145,6 @@ function checkOverflow() {
   const list = tabListRef.value
   showScrollLeft.value = wrap.scrollLeft > 5
   showScrollRight.value = wrap.scrollLeft + wrap.clientWidth < list.scrollWidth - 5
-}
-
-// 左右滚动
-function scrollLeft() {
-  scrollWrapRef.value?.scrollBy({ left: -120, behavior: 'smooth' })
-}
-function scrollRight() {
-  scrollWrapRef.value?.scrollBy({ left: 120, behavior: 'smooth' })
-}
-function handleWheel(e: WheelEvent) {
-  scrollWrapRef.value?.scrollBy({ left: e.deltaY > 0 ? 40 : -40 })
 }
 
 // 右键菜单
@@ -219,12 +233,14 @@ onUnmounted(() => {
   flex: 1;
   height: 100%;
   overflow: hidden;
+  min-height: 0;
 }
 .tab-list {
   /* background-color: var(--color-bg-editor); */
   display: flex;
   height: 100%;
   padding: 5px 1px 0;
+  flex-shrink: 0;
 }
 .tab-item {
   display: flex;
@@ -289,14 +305,10 @@ onUnmounted(() => {
   background: var(--color-bg-editor);
   color: var(--color-text-white);
 }
-.tab-item:not(:last-child):not(.active) > div:hover {
+.tab-item:not(.active) > div:hover {
   background: rgb(from var(--alpha-color) r g b / var(--alpha-hover));
   color: var(--color-text-base);
 }
-.tab-item:last-child {
-  cursor: default;
-}
-
 .tab-name {
   flex: 1;
   white-space: nowrap;
@@ -351,6 +363,20 @@ onUnmounted(() => {
   margin-top: 4px;
   margin-bottom: 4px;
   background-color: var(--color-border);
+}
+.scroll-box {
+  width: 100%;
+  height: 100%;
+  /* margin: 0 auto;
+  overflow: auto; */
+}
+.scroll-box :deep(.os-scrollbar) {
+  --os-size: 5px;
+}
+.scroll-box :deep(.os-scrollbar-horizontal) {
+  --os-padding-perpendicular: 1px;
+  top: 0px;
+  bottom: auto;
 }
 </style>
 

@@ -1,43 +1,56 @@
 <template>
-  <div
-    v-for="node in nodeList"
-    class="tree-node"
-    @contextmenu.prevent="onRightClick($event, node)"
+  <OverlayScrollbarsComponent
+    ref="scrollRef"
+    defer
+    class="scroll-box"
+    :options="{
+      scrollbars: {
+        autoHide: 'leave', // 滚动时才显示
+        autoHideDelay: 0
+      }
+    }"
+    @os-scroll="onScroll"
   >
-    <div 
-      class="node-row"
-      @click="handleClickNode(node)"
+    <div
+      v-for="node in nodeList"
+      class="tree-root"
+      @contextmenu.prevent="onRightClick($event, node)"
     >
-      <span class="arrow" v-if="node.props.isDir">
-        <OtherIcon type="down" width="11.5px" height="11.5px" v-if="expandedSet.has(node.getFullPath())"/>
-        <OtherIcon type="right" width="11.5px" height="11.5px" v-if="!expandedSet.has(node.getFullPath())"/>
-      </span>
+      <div 
+        class="node-row"
+        @click="handleClickNode(node)"
+      >
+        <span class="arrow" v-if="node.props.isDir">
+          <OtherIcon type="down" width="11.5px" height="11.5px" v-if="expandedSet.has(node.getFullPath())"/>
+          <OtherIcon type="right" width="11.5px" height="11.5px" v-if="!expandedSet.has(node.getFullPath())"/>
+        </span>
 
-      <span class="icon">
-        {{ '◉' }}
-      </span>
-      <span class="name">{{ node.getFileName() }}</span>
+        <span class="icon">
+          {{ '◉' }}
+        </span>
+        <span class="name">{{ node.getFileName() }}</span>
+      </div>
+
+      <!-- 选中高亮 -->
+      <div 
+        v-if="node.getFullPath() === selectedPath" 
+        class="active-bg"
+      ></div>
+
+      <!-- 递归调用自己 -->
+      <div v-if="node.props.isDir && expandedSet.has(node.getFullPath())" class="children">
+        <FileNode
+          v-for="child in node.props.children"
+          :key="child.getFullPath()"
+          :node="child"
+          :selected-path="selectedPath"
+          :expanded-set="expandedSet"
+          @select="handleTreeSelect"
+          @mouse-right="onRightClick"
+        /><!-- openContextMenu -->
+      </div>
     </div>
-
-    <!-- 选中高亮 -->
-    <div 
-      v-if="node.getFullPath() === selectedPath" 
-      class="active-bg"
-    ></div>
-
-    <!-- 递归调用自己 -->
-    <div v-if="node.props.isDir && expandedSet.has(node.getFullPath())" class="children">
-      <FileNode
-        v-for="child in node.props.children"
-        :key="child.getFullPath()"
-        :node="child"
-        :selected-path="selectedPath"
-        :expanded-set="expandedSet"
-        @select="handleTreeSelect"
-        @mouse-right="onRightClick"
-      /><!-- openContextMenu -->
-    </div>
-  </div>
+  </OverlayScrollbarsComponent>
 </template>
 
 <script setup lang="ts">
@@ -47,6 +60,17 @@ import { FileNodeObj } from '@/types/fileNode.ts'
 import FileNode from './FileNode.vue'
 
 import OtherIcon from '@/components/icons/Other.vue'
+
+import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
+
+
+const scrollRef = ref<InstanceType<typeof OverlayScrollbarsComponent> | null>(null)
+
+function onScroll() {
+  // 获取实例
+  // const os = scrollRef.value?.osInstance()
+  // console.log(os?.scroll())
+}
 
 const props = defineProps<{
   nodeList: FileNodeObj[]
@@ -139,9 +163,9 @@ const onRightClick = (e: MouseEvent, node: FileNodeObj | null ) => {
 </script>
 
 <style scoped>
-.tree-node {
+.tree-root {
   position: relative;
-  padding-left: 6px;
+  padding: 0 6px;
 }
 .node-row {
   display: flex;
@@ -198,5 +222,12 @@ const onRightClick = (e: MouseEvent, node: FileNodeObj | null ) => {
 
 .arrow div {
   display: inline-block;
+}
+
+.scroll-box {
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  overflow: auto;
 }
 </style>
